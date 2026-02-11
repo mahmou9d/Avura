@@ -50,29 +50,53 @@ const Signup = () => {
   } = useForm<ISignup>({
     resolver: yupResolver(schema),
   });
+const onSubmit = async (data: ISignup) => {
+  try {
+    const signupResult = await signup(data);
 
-  const onSubmit = async (data: ISignup) => {
-    try {
-      await signup(data);
-      const loginPayload = {
-        email: data.email,
-        password: data.password1,
-      };
-      await login(loginPayload);
-      localStorage.setItem("username", data.username);
-
-      toast({
-        title: "تم التسجيل بنجاح 🎉",
-        description: "مرحباً بك في عطور افورا",
-      });
-      nav("/");
-    } catch (err: any) {
+    // تحقق من نجاح التسجيل
+    if (signupResult.error) {
       toast({
         title: "فشل التسجيل ❌",
-        description: err?.message || "حدث خطأ، يرجى المحاولة مرة أخرى",
+        description:
+          "حدث خطأ، يرجى المحاولة مرة أخرى",
       });
+      return;
     }
-  };
+
+    // لو التسجيل نجح، سجل دخول تلقائي
+    const loginPayload = {
+      email: data.email,
+      password: data.password1,
+    };
+
+    const loginResult = await login(loginPayload);
+
+    if (loginResult.error) {
+      toast({
+        title: "تم التسجيل لكن فشل الدخول التلقائي",
+        description: "يرجى تسجيل الدخول يدوياً",
+      });
+      nav("/login");
+      return;
+    }
+
+    // كل حاجة تمام
+    localStorage.setItem("username", data.username);
+
+    toast({
+      title: "تم التسجيل بنجاح 🎉",
+      description: "مرحباً بك في عطور افورا",
+    });
+    nav("/");
+  } catch (err: any) {
+    toast({
+      title: "فشل التسجيل ❌",
+      description:
+        err?.data?.message || err?.message || "حدث خطأ، يرجى المحاولة مرة أخرى",
+    });
+  }
+};
 
   return (
     <div

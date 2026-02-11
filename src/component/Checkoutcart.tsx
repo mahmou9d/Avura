@@ -157,7 +157,7 @@ const Checkoutcart = () => {
   return (
     <div
       dir="rtl"
-      className="bg-gradient-to-b from-[#f5f0e8] to-white min-h-screen"
+      className=" min-h-screen"
     >
       {/* ==================== Breadcrumb Header ==================== */}
       <div className="relative bg-gradient-to-r from-[#2c1810] via-[#1a0f0a] to-[#2c1810] pt-32 pb-16 overflow-hidden">

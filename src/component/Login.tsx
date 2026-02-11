@@ -43,21 +43,30 @@ const Login = () => {
     resolver: yupResolver(schema),
   });
 
-  const onSubmit = async (data: ILogin) => {
-    try {
-      await login(data);
+
+const onSubmit = async (data: ILogin) => {
+  try {
+    const result = await login(data).unwrap();
+
+    // تأكد إن الـ login نجح فعلاً
+    if (result) {
       toast({
         title: "تم تسجيل الدخول بنجاح 🎉",
         description: "مرحباً بعودتك",
       });
       nav("/");
-    } catch (err: any) {
-      toast({
-        title: "فشل تسجيل الدخول",
-        description: err || "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-      });
     }
-  };
+  } catch (err: any) {
+    toast({
+      title: "فشل تسجيل الدخول ❌",
+      description:
+        err?.data?.message ||
+        err?.message ||
+        "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    });
+  }
+};
+
 
   return (
     <div

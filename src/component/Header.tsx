@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HiX } from "react-icons/hi";
 import { FaShoppingCart } from "react-icons/fa";
@@ -18,6 +18,7 @@ const Header = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [showCart, setShowCart] = useState(false);
+  const cartRef = useRef<HTMLDivElement>(null);
 
   const { data: cart } = useGetCartQuery();
   const { data: user } = useGetRoleQuery();
@@ -35,6 +36,23 @@ const Header = () => {
     (sum, item) => sum + Number(item.quantity || 0),
     0,
   );
+
+  // Close cart when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (cartRef.current && !cartRef.current.contains(event.target as Node)) {
+        setShowCart(false);
+      }
+    };
+
+    if (showCart) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showCart]);
 
   const onLogout = () => {
     logout()
@@ -118,7 +136,7 @@ const Header = () => {
             </Link>
 
             {/* Cart */}
-            <div className="relative">
+            <div className="relative" ref={cartRef}>
               <button
                 onClick={() =>
                   isLoggedIn ? setShowCart(!showCart) : navigate("/login")
