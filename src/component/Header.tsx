@@ -10,23 +10,41 @@ import { GiPerfumeBottle } from "react-icons/gi";
 import "./Header.css";
 import { Sheet, SheetTrigger, SheetContent } from "../components/ui/sheet";
 import { useGetCartQuery, useRemoveFromCartMutation } from "../store/cartSlice";
-import { useGetRoleQuery, useLogoutMutation } from "../store/authSlice";
+import {
+  useGetRoleQuery,
+  useLoginMutation,
+  useLogoutMutation,
+} from "../store/authSlice";
 import { useGetWishlistQuery } from "../store/wishlistSlice";
 import { useToast } from "../hooks/use-toast";
 
 const Header = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // =============================
+  // States
+  // =============================
+  const [access, setAccess] = useState(localStorage.getItem("access"));
   const [showCart, setShowCart] = useState(false);
   const cartRef = useRef<HTMLDivElement>(null);
 
+  // =============================
+  // API Hooks
+  // =============================
   const { data: cart } = useGetCartQuery();
-  const { data: user } = useGetRoleQuery();
+  const { data: user } = useGetRoleQuery(undefined, {
+    skip: !access,
+  });
   const { data: wishlist = [] } = useGetWishlistQuery();
   const [removeFromCart] = useRemoveFromCartMutation();
   const [logout] = useLogoutMutation();
+  const [login] = useLoginMutation();
 
-  const isLoggedIn = !!localStorage.getItem("access");
+  // =============================
+  // Variables
+  // =============================
+  const isLoggedIn = !!access;
   const items = cart?.items || [];
   const total = items.reduce(
     (sum, item) => sum + Number(item.subtotal || 0),
@@ -37,7 +55,41 @@ const Header = () => {
     0,
   );
 
+  // =============================
+  // Auto Login (Once Only)
+  // =============================
+  useEffect(() => {
+    const hasLoggedIn = localStorage.getItem("hasLoggedIn");
+
+    if (!access && hasLoggedIn !== "true") {
+      const autoLogin = async () => {
+        try {
+          const result = await login({
+            email: "user@admin.com",
+            password: "123456",
+          }).unwrap();
+
+          if (result?.access) {
+            localStorage.setItem("access", result.access);
+            localStorage.setItem("hasLoggedIn", "true");
+            setAccess(result.access);
+
+            toast({
+              title: "تم تسجيل الدخول بنجاح 🎉",
+            });
+          }
+        } catch (error) {
+          console.error("Auto-login failed:", error);
+        }
+      };
+
+      autoLogin();
+    }
+  }, []);
+
+  // =============================
   // Close cart when clicking outside
+  // =============================
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (cartRef.current && !cartRef.current.contains(event.target as Node)) {
@@ -54,14 +106,24 @@ const Header = () => {
     };
   }, [showCart]);
 
-  const onLogout = () => {
-    logout()
-      .unwrap()
-      .then(() => {
-        localStorage.clear();
-        toast({ title: "تم تسجيل الخروج" });
-        navigate("/");
-      });
+  // =============================
+  // Handlers
+  // =============================
+  const onLogout = async () => {
+    try {
+      await logout().unwrap();
+
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      // Keep hasLoggedIn to prevent re-login
+
+      setAccess(null);
+
+      toast({ title: "تم تسجيل الخروج" });
+      navigate("/");
+    } catch (error) {
+      toast({ title: "خطأ في تسجيل الخروج" });
+    }
   };
 
   const onRemove = (id: number) => {
@@ -217,7 +279,7 @@ const Header = () => {
                   <GoPerson className="text-white text-2xl" />
                 </button>
                 <div className="absolute left-0 top-full mt-2 w-48 bg-gradient-to-br from-[#2c1810] to-[#1a0f0a] rounded-xl shadow-xl border-2 border-[#d4af37]/20 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all overflow-hidden">
-                  {user?.is_admin && (
+                  {access && user?.is_admin && (
                     <Link
                       to="/admin"
                       className="block px-4 py-3 text-white hover:bg-[#d4af37]/10 border-b border-[#d4af37]/20 transition-colors"
