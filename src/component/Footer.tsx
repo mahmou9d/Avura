@@ -129,10 +129,10 @@ const Footer = () => {
                     متاحون على مدار الساعة
                   </p>
                   <a
-                    href="tel:0500000000"
+                    href="tel:01153032052"
                     className="text-[#d4af37] text-2xl font-bold hover:text-white -colors"
                   >
-                    0500000000
+                    01153032052
                   </a>
                 </div>
               </div>
@@ -151,10 +151,10 @@ const Footer = () => {
                     نرد خلال 24 ساعة
                   </p>
                   <a
-                    href="mailto:info@perfumes.sa"
+                    href="mailto:mfb4010@gmail.com"
                     className="text-[#d4af37] text-lg font-bold hover:text-white -colors break-all"
                   >
-                    info@perfumes.sa
+                    mfb4010@gmail.com
                   </a>
                 </div>
               </div>
